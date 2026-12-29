@@ -1,0 +1,270 @@
+-- Creating formal table for Exploration
+
+CREATE TABLE covid_deaths (
+    code VARCHAR(20),
+    continent VARCHAR(50),
+    country VARCHAR(100),
+    date DATE,
+
+    population BIGINT,
+    total_cases BIGINT,
+    new_cases BIGINT,
+    new_cases_smoothed DECIMAL(20, 3),
+
+    total_cases_per_million DECIMAL(20, 3),
+    new_cases_per_million DECIMAL(20, 3),
+    new_cases_smoothed_per_million DECIMAL(20, 3),
+
+    total_deaths BIGINT,
+    new_deaths BIGINT,
+    new_deaths_smoothed DECIMAL(20, 3),
+
+    total_deaths_per_million DECIMAL(20, 3),
+    new_deaths_per_million DECIMAL(20, 3),
+    new_deaths_smoothed_per_million DECIMAL(20, 3),
+
+    excess_mortality DECIMAL(20, 3),
+    excess_mortality_cumulative DECIMAL(20, 3),
+    excess_mortality_cumulative_absolute DECIMAL(20, 3),
+    excess_mortality_cumulative_per_million DECIMAL(20, 3),
+
+    hosp_patients BIGINT,
+    hosp_patients_per_million DECIMAL(20, 3),
+
+    weekly_hosp_admissions DECIMAL(20, 3),
+    weekly_hosp_admissions_per_million DECIMAL(20, 3),
+
+    icu_patients BIGINT,
+    icu_patients_per_million DECIMAL(20, 3),
+
+    weekly_icu_admissions DECIMAL(20, 3),
+    weekly_icu_admissions_per_million DECIMAL(20, 3)
+)
+;
+
+
+CREATE TABLE covid_vaccinations (
+    code VARCHAR(20),
+    continent VARCHAR(50),
+    country VARCHAR(100),
+    date DATE,
+
+    stringency_index DECIMAL(10, 3),
+    reproduction_rate DECIMAL(10, 3),
+
+    total_tests BIGINT,
+    new_tests BIGINT,
+
+    total_tests_per_thousand DECIMAL(20, 3),
+    new_tests_per_thousand DECIMAL(20, 3),
+
+    new_tests_smoothed DECIMAL(20, 3),
+    new_tests_smoothed_per_thousand DECIMAL(20, 3),
+
+    positive_rate DECIMAL(10, 5),
+    tests_per_case DECIMAL(20, 3),
+
+    total_vaccinations BIGINT,
+    people_vaccinated BIGINT,
+    people_fully_vaccinated BIGINT,
+    total_boosters BIGINT,
+
+    new_vaccinations BIGINT,
+    new_vaccinations_smoothed DECIMAL(20, 3),
+
+    total_vaccinations_per_hundred DECIMAL(20, 3),
+    people_vaccinated_per_hundred DECIMAL(20, 3),
+    people_fully_vaccinated_per_hundred DECIMAL(20, 3),
+    total_boosters_per_hundred DECIMAL(20, 3),
+
+    new_vaccinations_smoothed_per_million DECIMAL(20, 3),
+    new_people_vaccinated_smoothed DECIMAL(20, 3),
+    new_people_vaccinated_smoothed_per_hundred DECIMAL(20, 3),
+
+    population_density DECIMAL(20, 3),
+    median_age DECIMAL(10, 3),
+    life_expectancy DECIMAL(10, 3),
+    gdp_per_capita DECIMAL(20, 3),
+    extreme_poverty DECIMAL(10, 3),
+    diabetes_prevalence DECIMAL(10, 3),
+    handwashing_facilities DECIMAL(10, 3),
+    hospital_beds_per_thousand DECIMAL(10, 3),
+    human_development_index DECIMAL(10, 5)
+)
+;
+
+INSERT INTO covid_deaths (
+    code,
+    continent,
+    country,
+    date,
+    population,
+    total_cases,
+    new_cases,
+    new_cases_smoothed,
+    total_cases_per_million,
+    new_cases_per_million,
+    new_cases_smoothed_per_million,
+    total_deaths,
+    new_deaths,
+    new_deaths_smoothed,
+    total_deaths_per_million,
+    new_deaths_per_million,
+    new_deaths_smoothed_per_million,
+    excess_mortality,
+    excess_mortality_cumulative,
+    excess_mortality_cumulative_absolute,
+    excess_mortality_cumulative_per_million,
+    hosp_patients,
+    hosp_patients_per_million,
+    weekly_hosp_admissions,
+    weekly_hosp_admissions_per_million,
+    icu_patients,
+    icu_patients_per_million,
+    weekly_icu_admissions,
+    weekly_icu_admissions_per_million
+)
+SELECT
+    NULLIF(TRIM(code), ''),
+    NULLIF(TRIM(continent), ''),
+    NULLIF(TRIM(country), ''),
+    STR_TO_DATE(NULLIF(TRIM(date), ''), '%c/%e/%Y'), 
+
+    CAST(NULLIF(TRIM(population), '') AS UNSIGNED),
+    CAST(NULLIF(TRIM(total_cases), '') AS UNSIGNED),
+    CAST(NULLIF(TRIM(new_cases), '') AS UNSIGNED),
+    CAST(NULLIF(TRIM(new_cases_smoothed), '') AS DECIMAL(20,3)),
+
+    CAST(NULLIF(TRIM(total_cases_per_million), '') AS DECIMAL(20,3)),
+    CAST(NULLIF(TRIM(new_cases_per_million), '') AS DECIMAL(20,3)),
+    CAST(NULLIF(TRIM(new_cases_smoothed_per_million), '') AS DECIMAL(20,3)),
+
+    CAST(NULLIF(TRIM(total_deaths), '') AS UNSIGNED),
+    CAST(NULLIF(TRIM(new_deaths), '') AS UNSIGNED),
+    CAST(NULLIF(TRIM(new_deaths_smoothed), '') AS DECIMAL(20,3)),
+
+    CAST(NULLIF(TRIM(total_deaths_per_million), '') AS DECIMAL(20,3)),
+    CAST(NULLIF(TRIM(new_deaths_per_million), '') AS DECIMAL(20,3)),
+    CAST(NULLIF(TRIM(new_deaths_smoothed_per_million), '') AS DECIMAL(20,3)),
+
+    CAST(NULLIF(TRIM(excess_mortality), '') AS DECIMAL(20,3)),
+    CAST(NULLIF(TRIM(excess_mortality_cumulative), '') AS DECIMAL(20,3)),
+    CAST(NULLIF(TRIM(excess_mortality_cumulative_absolute), '') AS DECIMAL(20,3)),
+    CAST(NULLIF(TRIM(excess_mortality_cumulative_per_million), '') AS DECIMAL(20,3)),
+
+    CAST(NULLIF(TRIM(hosp_patients), '') AS UNSIGNED),
+    CAST(NULLIF(TRIM(hosp_patients_per_million), '') AS DECIMAL(20,3)),
+
+    CAST(NULLIF(TRIM(weekly_hosp_admissions), '') AS DECIMAL(20,3)),
+    CAST(NULLIF(TRIM(weekly_hosp_admissions_per_million), '') AS DECIMAL(20,3)),
+
+    CAST(NULLIF(TRIM(icu_patients), '') AS UNSIGNED),
+    CAST(NULLIF(TRIM(icu_patients_per_million), '') AS DECIMAL(20,3)),
+
+    CAST(NULLIF(TRIM(weekly_icu_admissions), '') AS DECIMAL(20,3)),
+    CAST(NULLIF(TRIM(weekly_icu_admissions_per_million), '') AS DECIMAL(20,3))
+
+FROM covid_deaths_raw
+;
+
+SELECT
+country,
+date,
+total_cases,
+new_cases,
+total_deaths,
+population
+FROM covid_deaths
+ORDER BY country, date
+;
+
+INSERT INTO covid_vaccinations (
+    code,
+    continent,
+    country,
+    date,
+    stringency_index,
+    reproduction_rate,
+    total_tests,
+    new_tests,
+    total_tests_per_thousand,
+    new_tests_per_thousand,
+    new_tests_smoothed,
+    new_tests_smoothed_per_thousand,
+    positive_rate,
+    tests_per_case,
+    total_vaccinations,
+    people_vaccinated,
+    people_fully_vaccinated,
+    total_boosters,
+    new_vaccinations,
+    new_vaccinations_smoothed,
+    total_vaccinations_per_hundred,
+    people_vaccinated_per_hundred,
+    people_fully_vaccinated_per_hundred,
+    total_boosters_per_hundred,
+    new_vaccinations_smoothed_per_million,
+    new_people_vaccinated_smoothed,
+    new_people_vaccinated_smoothed_per_hundred,
+    population_density,
+    median_age,
+    life_expectancy,
+    gdp_per_capita,
+    extreme_poverty,
+    diabetes_prevalence,
+    handwashing_facilities,
+    hospital_beds_per_thousand,
+    human_development_index
+)
+SELECT
+    NULLIF(TRIM(code), ''),
+    NULLIF(TRIM(continent), ''),
+    NULLIF(TRIM(country), ''),
+    STR_TO_DATE(NULLIF(TRIM(date), ''), '%c/%e/%Y'),
+
+    CAST(NULLIF(TRIM(stringency_index), '') AS DECIMAL(10,3)),
+    CAST(NULLIF(TRIM(reproduction_rate), '') AS DECIMAL(10,3)),
+
+	CAST(CAST(NULLIF(TRIM(total_tests), '') AS DECIMAL(20,3)) AS UNSIGNED),
+	CAST(CAST(NULLIF(TRIM(new_tests), '') AS DECIMAL(20,3)) AS UNSIGNED),
+
+    CAST(NULLIF(TRIM(total_tests_per_thousand), '') AS DECIMAL(20,3)),
+    CAST(NULLIF(TRIM(new_tests_per_thousand), '') AS DECIMAL(20,3)),
+
+    CAST(NULLIF(TRIM(new_tests_smoothed), '') AS DECIMAL(20,3)),
+    CAST(NULLIF(TRIM(new_tests_smoothed_per_thousand), '') AS DECIMAL(20,3)),
+
+    CAST(NULLIF(TRIM(positive_rate), '') AS DECIMAL(10,5)),
+    CAST(NULLIF(TRIM(tests_per_case), '') AS DECIMAL(20,3)),
+
+    CAST(CAST(NULLIF(TRIM(total_vaccinations), '') AS DECIMAL(20,3)) AS UNSIGNED),
+    CAST(CAST(NULLIF(TRIM(people_vaccinated), '') AS DECIMAL(20,3)) AS UNSIGNED),
+    CAST(CAST(NULLIF(TRIM(people_fully_vaccinated), '') AS DECIMAL(20,3)) AS UNSIGNED),
+    
+	CAST(CAST(NULLIF(TRIM(total_boosters), '') AS DECIMAL(20,3)) AS UNSIGNED),
+	CAST(CAST(NULLIF(TRIM(new_vaccinations), '') AS DECIMAL(20,3)) AS UNSIGNED),
+    
+    CAST(NULLIF(TRIM(new_vaccinations_smoothed), '') AS DECIMAL(20,3)),
+
+    CAST(NULLIF(TRIM(total_vaccinations_per_hundred), '') AS DECIMAL(20,3)),
+    CAST(NULLIF(TRIM(people_vaccinated_per_hundred), '') AS DECIMAL(20,3)),
+    CAST(NULLIF(TRIM(people_fully_vaccinated_per_hundred), '') AS DECIMAL(20,3)),
+    CAST(NULLIF(TRIM(total_boosters_per_hundred), '') AS DECIMAL(20,3)),
+
+    CAST(NULLIF(TRIM(new_vaccinations_smoothed_per_million), '') AS DECIMAL(20,3)),
+    CAST(NULLIF(TRIM(new_people_vaccinated_smoothed), '') AS DECIMAL(20,3)),
+    CAST(NULLIF(TRIM(new_people_vaccinated_smoothed_per_hundred), '') AS DECIMAL(20,3)),
+
+    CAST(NULLIF(TRIM(population_density), '') AS DECIMAL(20,3)),
+    CAST(NULLIF(TRIM(median_age), '') AS DECIMAL(10,3)),
+    CAST(NULLIF(TRIM(life_expectancy), '') AS DECIMAL(10,3)),
+    CAST(NULLIF(TRIM(gdp_per_capita), '') AS DECIMAL(20,3)),
+    CAST(NULLIF(TRIM(extreme_poverty), '') AS DECIMAL(10,3)),
+    CAST(NULLIF(TRIM(diabetes_prevalence), '') AS DECIMAL(10,3)),
+    CAST(NULLIF(TRIM(handwashing_facilities), '') AS DECIMAL(10,3)),
+    CAST(NULLIF(TRIM(hospital_beds_per_thousand), '') AS DECIMAL(10,3)),
+    CAST(NULLIF(TRIM(human_development_index), '') AS DECIMAL(10,5))
+
+FROM covid_vaccinations_raw
+;
+
