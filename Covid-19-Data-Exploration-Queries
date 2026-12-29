@@ -1,0 +1,288 @@
+-- DATA EXPLORATION
+
+SELECT *
+FROM covid_deaths
+ORDER BY total_cases DESC;
+
+SELECT *
+FROM covid_vaccinations
+ORDER BY total_vaccinations DESC;
+
+SELECT *
+FROM covid_vaccinations
+ORDER BY 3,4
+;
+
+SELECT
+	country,
+	date,
+	total_cases,
+	new_cases,
+	total_deaths,
+	population
+FROM covid_deaths
+ORDER BY
+1,2
+;
+
+-- total_cases vs total_deaths
+
+SELECT
+	country,
+	date,
+	total_cases,
+	total_deaths,
+	(total_deaths / total_cases) * 100 AS casualty_as_percentage
+FROM covid_deaths
+WHERE country LIKE '%philippines%'
+ORDER BY
+1,2
+;
+
+-- total_cases vs population
+
+SELECT
+	country,
+	date,
+	total_cases,
+	population,
+	(total_cases / population) * 100 AS percentage_of_population_affected
+FROM covid_deaths
+WHERE country LIKE '%philippines%'
+ORDER BY
+1,2
+;
+
+-- Countries with Highest Infection Rates compared to Population
+
+SELECT
+	country,
+	MAX(total_cases) AS HighestInfectionCount,
+	population,
+	MAX((total_cases / population)) * 100 AS percentage_of_population_affected
+FROM covid_deaths
+GROUP BY country, population
+;
+
+
+-- Countries with Highest Death Count per Population
+
+SELECT
+	country,
+    MAX(total_deaths) as total_death_count
+FROM covid_deaths
+WHERE continent IS NOT NULL
+GROUP BY country
+ORDER BY MAX(total_deaths) DESC
+;
+
+-- Breakdown by Continent
+
+SELECT
+	continent,
+    MAX(total_deaths) as total_death_count
+FROM covid_deaths
+WHERE continent IS NOT NULL
+GROUP BY continent
+ORDER BY MAX(total_deaths) DESC
+;
+
+-- it looks like North America doesn't include Canada
+
+-- Breakdown by Continent Corrected
+
+SELECT
+	country,
+    MAX(total_deaths) as total_death_count
+FROM covid_deaths
+WHERE continent IS NULL
+GROUP BY country
+ORDER BY MAX(total_deaths) DESC
+;
+
+-- Continents with Highest Death Counts
+
+SELECT
+	continent,
+    MAX(total_deaths) as total_death_count
+FROM covid_deaths
+WHERE continent IS NOT NULL
+GROUP BY continent
+ORDER BY MAX(total_deaths) DESC
+;
+
+
+-- GLOBAL NUMBERS
+
+-- per date
+
+SELECT
+	date,
+	SUM(new_cases) AS total_cases,
+	SUM(new_deaths) AS total_deaths,
+	SUM(new_deaths)/SUM(new_cases) * 100 AS casualty_percentage
+FROM covid_deaths
+WHERE continent IS NOT NULL
+GROUP BY date
+;
+
+-- as aggregate
+
+SELECT
+SUM(new_cases) AS total_cases,
+SUM(new_deaths) AS total_deaths,
+SUM(new_deaths)/SUM(new_cases) * 100 AS casualty_percentage
+FROM covid_deaths
+WHERE continent IS NOT NULL
+;
+
+-- covid_vaccinations
+
+SELECT *
+FROM covid_vaccinations
+;
+
+-- JOIN
+
+SELECT *
+FROM covid_deaths AS dea
+JOIN covid_vaccinations AS vac
+	ON dea.country = vac.country
+    AND dea.date = vac.date
+;
+
+-- checking Total Population vs Total Vaccinations
+
+SELECT 
+	dea.continent,
+    dea.country,
+    dea.date,
+    dea.population,
+    vac.new_vaccinations
+FROM covid_deaths AS dea
+JOIN covid_vaccinations AS vac
+	ON dea.country = vac.country
+    AND dea.date = vac.date
+WHERE dea.continent IS NOT NULL
+ORDER BY 2,3
+;
+
+
+-- Rolling Count of Vaccinations
+
+SELECT 
+	dea.continent,
+    dea.country,
+    dea.date,
+    dea.population,
+    vac.new_vaccinations,
+    SUM(new_vaccinations) OVER(PARTITION BY dea.country ORDER BY dea.date) AS rolling_people_vaccinated
+FROM covid_deaths AS dea
+JOIN covid_vaccinations AS vac
+	ON dea.country = vac.country
+    AND dea.date = vac.date
+WHERE dea.continent IS NOT NULL
+ORDER BY 2,3
+;
+
+-- population vaccinated as percentage (using CTE)
+
+WITH population_vs_vaccinated AS
+(
+SELECT 
+	dea.continent,
+    dea.country,
+    dea.date,
+    dea.population,
+    vac.new_vaccinations,
+    SUM(new_vaccinations) OVER(PARTITION BY dea.country ORDER BY dea.date) AS rolling_people_vaccinated
+FROM covid_deaths AS dea
+JOIN covid_vaccinations AS vac
+	ON dea.country = vac.country
+    AND dea.date = vac.date
+WHERE dea.continent IS NOT NULL
+ORDER BY 2,3
+)
+SELECT *,
+(rolling_people_vaccinated/population) * 100 AS percentage_of_population_vaccinated
+FROM population_vs_vaccinated
+;
+
+-- population vaccinated as percentage (using Subquery)
+
+SELECT *,
+(rolling_people_vaccinated/population) * 100 AS percentage_of_population_vaccinated
+FROM
+(
+SELECT 
+	dea.continent,
+    dea.country,
+    dea.date,
+    dea.population,
+    vac.new_vaccinations,
+    SUM(new_vaccinations) OVER(PARTITION BY dea.country ORDER BY dea.date) AS rolling_people_vaccinated
+FROM covid_deaths AS dea
+JOIN covid_vaccinations AS vac
+	ON dea.country = vac.country
+    AND dea.date = vac.date
+WHERE dea.continent IS NOT NULL
+ORDER BY 2,3
+) AS population_vs_vaccinated
+;
+
+-- population vaccinated as percentage (using TEMP TABLE)
+
+CREATE TEMPORARY TABLE percentage_of_population_vaccinated 
+(
+continent VARCHAR(250),
+country VARCHAR(250),
+date DATE,
+population BIGINT,
+new_vaccinations BIGINT,
+rolling_people_vaccinated BIGINT)
+;
+
+INSERT INTO percentage_of_population_vaccinated 
+(SELECT 
+	dea.continent,
+    dea.country,
+    dea.date,
+    dea.population,
+    vac.new_vaccinations,
+    SUM(new_vaccinations) OVER(PARTITION BY dea.country ORDER BY dea.date) AS rolling_people_vaccinated
+FROM covid_deaths AS dea
+JOIN covid_vaccinations AS vac
+	ON dea.country = vac.country
+    AND dea.date = vac.date
+WHERE dea.continent IS NOT NULL
+ORDER BY 2,3)
+;
+
+SELECT *,
+(rolling_people_vaccinated/population) * 100 AS rolling_percentage_of_people_vaccinated
+FROM percentage_of_population_vaccinated 
+;
+
+-- Creating View to store data for later visualizations
+
+CREATE VIEW percentage_of_population_vaccinated 
+AS
+SELECT *,
+(rolling_people_vaccinated/population) * 100 AS percentage_of_population_vaccinated
+FROM
+(
+SELECT 
+	dea.continent,
+    dea.country,
+    dea.date,
+    dea.population,
+    vac.new_vaccinations,
+    SUM(new_vaccinations) OVER(PARTITION BY dea.country ORDER BY dea.date) AS rolling_people_vaccinated
+FROM covid_deaths AS dea
+JOIN covid_vaccinations AS vac
+	ON dea.country = vac.country
+    AND dea.date = vac.date
+WHERE dea.continent IS NOT NULL
+) AS population_vs_vaccinated
+;
+
